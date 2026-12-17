@@ -73,7 +73,6 @@ public class PingServletSetContentLength extends HttpServlet
 			// Add characters (a's) to the SOS to equal the requested length
 			// 167 is the smallest length possible.
 			
-			// TODO Improve how to do this?
 			int i=0;
             String buffer="";
 			

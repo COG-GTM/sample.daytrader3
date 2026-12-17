@@ -209,7 +209,7 @@ public class HoldingDataBean implements Serializable {
 
     @Override
     public boolean equals(Object object) {
-        // TODO: Warning - this method won't work in the case the id fields are not set
+        // Note: equality compares only the id field, so any two beans with unset ids are equal
         if (!(object instanceof HoldingDataBean)) {
             return false;
         }
