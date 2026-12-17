@@ -25,6 +25,7 @@ import javax.servlet.annotation.WebFilter;
 
 import com.ibm.websphere.samples.daytrader.*;
 import com.ibm.websphere.samples.daytrader.util.*;
+import com.ibm.websphere.samples.daytrader.web.oidc.OidcAuthentication;
 
 @WebFilter(filterName = "OrdersAlertFilter", urlPatterns = "/app")
 public class OrdersAlertFilter implements Filter {
@@ -63,11 +64,7 @@ public class OrdersAlertFilter implements Filter {
 				action = action.trim();
 				if ( (action.length() > 0) && (!action.equals("logout")) )
 				{
-					String userID;
-					if ( action.equals("login") )
-						userID = req.getParameter("uid");
-					else
-						userID = (String) ((HttpServletRequest) req).getSession().getAttribute("uidBean");
+					String userID = OidcAuthentication.getInstance().currentUser((HttpServletRequest) req);
 					if ( (userID != null) && (userID.trim().length()>0) )
 					{	
 						TradeServices tAction=null;

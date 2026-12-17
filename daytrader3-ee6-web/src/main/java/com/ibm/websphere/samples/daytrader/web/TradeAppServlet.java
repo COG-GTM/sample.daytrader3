@@ -25,6 +25,7 @@ import java.io.IOException;
 
 import com.ibm.websphere.samples.daytrader.*;
 import com.ibm.websphere.samples.daytrader.util.*;
+import com.ibm.websphere.samples.daytrader.web.oidc.OidcAuthentication;
 
 /**
  * 
@@ -124,12 +125,6 @@ public class TradeAppServlet extends HttpServlet {
         if (action == null) {
             tsAction.doWelcome(ctx, req, resp, "");
             return;
-        } else if (action.equals("login")) {
-            userID = req.getParameter("uid");
-            String passwd = req.getParameter("passwd");
-            String inScenario = req.getParameter("inScenario");
-            tsAction.doLogin(ctx, req, resp, userID, passwd);
-            return;
         } else if (action.equals("register")) {
             userID = req.getParameter("user id");
             String passwd = req.getParameter("passwd");
@@ -144,18 +139,23 @@ public class TradeAppServlet extends HttpServlet {
             return;
         }
 
-        // The rest of the operations require the user to be logged in -
-        // Get the Session and validate the user.
-        HttpSession session = req.getSession();
-        userID = (String) session.getAttribute("uidBean");
+        // The rest of the operations require a user authenticated by the
+        // OpenID Connect provider (validated ID token claims).
+        userID = OidcAuthentication.getInstance().currentUser(req);
 
         if (userID == null) {
+            if (action.equals("login")) {
+                resp.sendRedirect(req.getContextPath() + "/oidc/login");
+                return;
+            }
             System.out
                     .println("TradeAppServlet service error: User Not Logged in");
             tsAction.doWelcome(ctx, req, resp, "User Not Logged in");
             return;
         }
-        if (action.equals("quotes")) {
+        if (action.equals("login")) {
+            tsAction.doLogin(ctx, req, resp, userID);
+        } else if (action.equals("quotes")) {
             String symbols = req.getParameter("symbols");
             tsAction.doQuotes(ctx, req, resp, userID, symbols);
         } else if (action.equals("buy")) {
