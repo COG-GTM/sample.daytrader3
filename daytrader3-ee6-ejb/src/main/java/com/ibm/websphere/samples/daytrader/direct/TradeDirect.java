@@ -699,8 +699,7 @@ public class TradeDirect implements TradeServices
 
 			ResultSet rs = stmt.executeQuery();
 
-			// Returns at most the top 5 orders
-			// also need to get orders sorted by order id descending
+			// Returns at most 5 orders, in no guaranteed order (the query has no ORDER BY)
 			int i = 0;
 			while ((rs.next()) && (i++ < 5)) {
 				OrderDataBean orderData = getOrderDataFromResultSet(rs);
