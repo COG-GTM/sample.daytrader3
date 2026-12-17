@@ -186,8 +186,6 @@ public class OidcAuthentication {
         }
         String expectedState = (String) session.getAttribute(STATE_ATTR);
         String expectedNonce = (String) session.getAttribute(NONCE_ATTR);
-        session.removeAttribute(STATE_ATTR);
-        session.removeAttribute(NONCE_ATTR);
 
         AuthorizationCode code;
         try {
@@ -197,6 +195,8 @@ public class OidcAuthentication {
                     || !expectedState.equals(response.getState().getValue())) {
                 throw new OidcAuthenticationException("OIDC state mismatch");
             }
+            session.removeAttribute(STATE_ATTR);
+            session.removeAttribute(NONCE_ATTR);
             if (!response.indicatesSuccess()) {
                 throw new OidcAuthenticationException("OIDC login failed: "
                         + response.toErrorResponse().getErrorObject().getDescription());
