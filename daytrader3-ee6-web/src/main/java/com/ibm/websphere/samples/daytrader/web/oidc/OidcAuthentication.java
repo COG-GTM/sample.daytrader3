@@ -23,6 +23,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.jwk.source.JWKSourceBuilder;
+import com.nimbusds.jose.proc.JWSVerificationKeySelector;
+import com.nimbusds.jose.proc.SecurityContext;
 import com.nimbusds.jose.util.DefaultResourceRetriever;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
@@ -112,9 +116,10 @@ public class OidcAuthentication {
         Secret clientSecret = new Secret(requireEnv(env, CLIENT_SECRET_ENV));
         try {
             OIDCProviderMetadata provider = OIDCProviderMetadata.resolve(issuer, HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS);
+            JWKSource<SecurityContext> keys = JWKSourceBuilder.create(provider.getJWKSetURI().toURL(),
+                    new DefaultResourceRetriever(HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS)).build();
             IDTokenValidator validator = new IDTokenValidator(issuer, clientID,
-                    JWSAlgorithm.RS256, provider.getJWKSetURI().toURL(),
-                    new DefaultResourceRetriever(HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS));
+                    new JWSVerificationKeySelector<SecurityContext>(JWSAlgorithm.RS256, keys), null);
             return new OidcAuthentication(clientID, clientSecret, provider, validator);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to resolve OpenID provider metadata for " + issuer, e);
