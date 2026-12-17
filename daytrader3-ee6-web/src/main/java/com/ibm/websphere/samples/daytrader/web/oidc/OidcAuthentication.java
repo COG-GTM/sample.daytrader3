@@ -23,6 +23,7 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
 import com.nimbusds.jose.JWSAlgorithm;
+import com.nimbusds.jose.util.DefaultResourceRetriever;
 import com.nimbusds.jwt.JWT;
 import com.nimbusds.jwt.JWTParser;
 import com.nimbusds.oauth2.sdk.AuthorizationCode;
@@ -34,10 +35,10 @@ import com.nimbusds.oauth2.sdk.TokenRequest;
 import com.nimbusds.oauth2.sdk.TokenResponse;
 import com.nimbusds.oauth2.sdk.auth.ClientSecretBasic;
 import com.nimbusds.oauth2.sdk.auth.Secret;
+import com.nimbusds.oauth2.sdk.http.HTTPRequest;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.Issuer;
 import com.nimbusds.oauth2.sdk.id.State;
-import com.nimbusds.oauth2.sdk.util.URLUtils;
 import com.nimbusds.openid.connect.sdk.AuthenticationRequest;
 import com.nimbusds.openid.connect.sdk.Nonce;
 import com.nimbusds.openid.connect.sdk.OIDCTokenResponse;
@@ -70,6 +71,7 @@ public class OidcAuthentication {
     static final String NONCE_ATTR = "oidc.nonce";
 
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final int HTTP_TIMEOUT_MS = 5000;
 
     private static volatile OidcAuthentication instance;
 
@@ -109,9 +111,10 @@ public class OidcAuthentication {
         ClientID clientID = new ClientID(requireEnv(env, CLIENT_ID_ENV));
         Secret clientSecret = new Secret(requireEnv(env, CLIENT_SECRET_ENV));
         try {
-            OIDCProviderMetadata provider = OIDCProviderMetadata.resolve(issuer);
+            OIDCProviderMetadata provider = OIDCProviderMetadata.resolve(issuer, HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS);
             IDTokenValidator validator = new IDTokenValidator(issuer, clientID,
-                    JWSAlgorithm.RS256, provider.getJWKSetURI().toURL());
+                    JWSAlgorithm.RS256, provider.getJWKSetURI().toURL(),
+                    new DefaultResourceRetriever(HTTP_TIMEOUT_MS, HTTP_TIMEOUT_MS));
             return new OidcAuthentication(clientID, clientSecret, provider, validator);
         } catch (Exception e) {
             throw new IllegalStateException("Unable to resolve OpenID provider metadata for " + issuer, e);
@@ -210,7 +213,10 @@ public class OidcAuthentication {
             TokenRequest tokenRequest = new TokenRequest(provider.getTokenEndpointURI(),
                     new ClientSecretBasic(clientID, clientSecret),
                     new AuthorizationCodeGrant(code, callbackURI(req)));
-            TokenResponse tokenResponse = OIDCTokenResponseParser.parse(tokenRequest.toHTTPRequest().send());
+            HTTPRequest httpRequest = tokenRequest.toHTTPRequest();
+            httpRequest.setConnectTimeout(HTTP_TIMEOUT_MS);
+            httpRequest.setReadTimeout(HTTP_TIMEOUT_MS);
+            TokenResponse tokenResponse = OIDCTokenResponseParser.parse(httpRequest.send());
             if (!tokenResponse.indicatesSuccess()) {
                 throw new OidcAuthenticationException("OIDC token request failed: "
                         + tokenResponse.toErrorResponse().getErrorObject().getDescription());
