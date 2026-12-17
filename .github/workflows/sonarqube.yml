@@ -47,3 +47,4 @@ jobs:
         with:
           args: >
             -Dsonar.qualitygate.wait=true
+            -Dsonar.java.libraries=/home/runner/.m2/repository/**/*.jar
