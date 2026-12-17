@@ -355,15 +355,21 @@ public class TradeServletAction {
 
         String results = "";
         try {
-            AccountDataBean accountData = tAction.getAccountData(userID);
+            AccountDataBean accountData = tAction.getAccountProfileData(userID) == null
+                    ? null : tAction.getAccountData(userID);
 
             if (accountData != null) {
+                HttpSession session = req.getSession(true);
+                if (session.getAttribute("sessionCreationDate") == null) {
+                    session.setAttribute("sessionCreationDate", new java.util.Date());
+                }
                 results = "Ready to Trade";
                 doHome(ctx, req, resp, userID, results);
                 return;
             } else {
+                OidcAuthentication.getInstance().logout(req);
                 req.setAttribute("results", results
-                        + "\nCould not find account for + " + userID);
+                        + "Could not find a DayTrader account for your OpenID Connect identity");
                 // log the exception with an error level of 3 which means,
                 // handled exception but would invalidate a automation run
                 Log.log(
@@ -614,9 +620,7 @@ public class TradeServletAction {
                             .getPage(TradeConfig.REGISTER_PAGE));
                 } else {
                     results = "Registration operation succeeded;  Account "
-                            + accountData.getAccountID() + " has been created."
-                            + " Log in through your OpenID Connect provider as "
-                            + userID + ".";
+                            + accountData.getAccountID() + " has been created.";
                     req.setAttribute("results", results);
                     requestDispatch(ctx, req, resp, userID, TradeConfig
                             .getPage(TradeConfig.WELCOME_PAGE));
