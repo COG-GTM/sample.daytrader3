@@ -67,16 +67,14 @@ public class TradeAction implements TradeServices {
                     try {
                         tradeSLSB = (TradeSLSBLocal) context.lookup("java:comp/env/web/ejb/local/TradeSLSBBean");
                     } catch (Exception ex) {
-                        Log.error("TradeAction:createTrade - Lookup of TradeSLSBLocal failed!!!");
-                        ex.printStackTrace();
+                        Log.error("TradeAction:createTrade - Lookup of TradeSLSBLocal failed!!!", ex);
                         tradeSLSB = (TradeSLSBLocal) context.lookup("TradeSLSBBean");
                     }
 
                     trade = tradeSLSB;
                 }
             } catch (Exception e) {
-                Log.error("TradeAction:TradeAction() Creation of Trade EJB 3 failed\n" + e);
-                e.printStackTrace();
+                Log.error("TradeAction:TradeAction() Creation of Trade EJB 3 failed", e);
             }
         } else if (TradeConfig.runTimeMode == TradeConfig.SESSION3) {
             try {
@@ -86,23 +84,20 @@ public class TradeAction implements TradeServices {
                     try {
                         directSLSB = (DirectSLSBLocal) context.lookup("java:comp/env/web/ejb/local/DirectSLSBBean");
                     } catch (Exception ex) {
-                        Log.error("TradeAction:createTrade - Lookup of DirectSLSBLocal failed!!!");
-                        ex.printStackTrace();
+                        Log.error("TradeAction:createTrade - Lookup of DirectSLSBLocal failed!!!", ex);
                         directSLSB = (DirectSLSBLocal) context.lookup("DirectSLSBBean");
                     }
 
                     trade = directSLSB;
                 }
             } catch (Exception e) {
-                Log.error("TradeAction:TradeAction() Creation of Trade SESSION3 failed\n" + e);
-                e.printStackTrace();
+                Log.error("TradeAction:TradeAction() Creation of Trade SESSION3 failed", e);
             }
         } else if (TradeConfig.runTimeMode == TradeConfig.DIRECT) {
             try {
                 trade = new TradeDirect();
             } catch (Exception e) {
-                Log.error("TradeAction:TradeAction() Creation of Trade Direct failed\n" + e);
-                e.printStackTrace();
+                Log.error("TradeAction:TradeAction() Creation of Trade Direct failed", e);
             }
         }
     }

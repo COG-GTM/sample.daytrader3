@@ -108,8 +108,7 @@ public class PingServlet2Session2Entity extends HttpServlet {
                 InitialContext context = new InitialContext();
                 tradeSLSBLocal = (TradeSLSBLocal) context.lookup("java:comp/env/ejb/TradeSLSBBean");                
             } catch (Exception ex) {
-                Log.error("PingServlet2Session2Entity:init - Lookup of tradeSLSBLocal failed!!!");
-                ex.printStackTrace();
+                Log.error("PingServlet2Session2Entity:init - Lookup of tradeSLSBLocal failed!!!", ex);
             }
         }
     }
