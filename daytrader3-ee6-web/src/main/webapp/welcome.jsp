@@ -61,11 +61,7 @@ if ( results != null )out.print(results);
 		</TR>
 		<TR>
 			<TD align="right">
-			<FORM action="app" method="POST"><INPUT size="10" type="text"
-				name="uid" value="uid:0"> &nbsp; &nbsp; &nbsp; &nbsp; <INPUT
-				size="10" type="password" name="passwd" value="xxx"> &nbsp; <INPUT
-				type="submit" value="Log in"><INPUT type="hidden" name="action"
-				value="login"></FORM>
+			<A href="oidc/login">Log in with OpenID Connect</A>
 			</TD>
 		</TR>
 	</TBODY>

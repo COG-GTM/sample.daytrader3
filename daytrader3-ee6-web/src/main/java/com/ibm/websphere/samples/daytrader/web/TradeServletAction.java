@@ -29,6 +29,7 @@ import java.math.BigDecimal;
 
 import com.ibm.websphere.samples.daytrader.*;
 import com.ibm.websphere.samples.daytrader.util.*;
+import com.ibm.websphere.samples.daytrader.web.oidc.OidcAuthentication;
 
 /**
  * TradeServletAction provides servlet specific client side access to each of
@@ -329,21 +330,18 @@ public class TradeServletAction {
     }
 
     /**
-     * Login a Trade User. Dispatch to the Trade Home JSP for display
+     * Show the home page to a Trade User authenticated by the OpenID Connect
+     * provider. The userID comes from validated ID token claims; the account
+     * must already exist in DayTrader.
      * 
      * @param userID
-     *            The User to login
-     * @param passwd
-     *            The password supplied by the trader used to authenticate
+     *            The authenticated user
      * @param ctx
      *            the servlet context
      * @param req
      *            the HttpRequest object
      * @param resp
      *            the HttpResponse object
-     * @param results
-     *            A short description of the results/success of this web request
-     *            provided on the web page
      * @exception javax.servlet.ServletException
      *                If a servlet specific exception is encountered
      * @exception javax.io.IOException
@@ -352,20 +350,14 @@ public class TradeServletAction {
      * 
      */
     void doLogin(ServletContext ctx, HttpServletRequest req,
-            HttpServletResponse resp, String userID, String passwd)
+            HttpServletResponse resp, String userID)
             throws javax.servlet.ServletException, java.io.IOException {
 
         String results = "";
         try {
-            // Got a valid userID and passwd, attempt login
-
-            AccountDataBean accountData = tAction.login(userID, passwd);
+            AccountDataBean accountData = tAction.getAccountData(userID);
 
             if (accountData != null) {
-                HttpSession session = req.getSession(true);
-                session.setAttribute("uidBean", userID);
-                session.setAttribute("sessionCreationDate",
-                        new java.util.Date());
                 results = "Ready to Trade";
                 doHome(ctx, req, resp, userID, results);
                 return;
@@ -377,7 +369,7 @@ public class TradeServletAction {
                 Log.log(
                                 "TradeServletAction.doLogin(...)",
                                 "Error finding account for user " + userID + "",
-                                "user entered a bad username or the database is not populated");
+                                "OIDC user has no DayTrader account or the database is not populated");
             }
         } catch (java.lang.IllegalArgumentException e) { // this is a user
                                                             // error so I will
@@ -396,8 +388,7 @@ public class TradeServletAction {
         } catch (Exception e) {
             // log the exception with error page
             throw new ServletException("TradeServletAction.doLogin(...)"
-                    + "Exception logging in user " + userID + "with password"
-                    + passwd, e);
+                    + "Exception logging in user " + userID, e);
         }
 
         requestDispatch(ctx, req, resp, userID, TradeConfig
@@ -456,20 +447,7 @@ public class TradeServletAction {
             throw new ServletException("TradeServletAction.doLogout(...)"
                     + "exception logging out user " + userID, e);
         }
-        HttpSession session = req.getSession();
-        if (session != null) {
-            session.invalidate();
-        }
-
-        Object o = req.getAttribute("TSS-RecreateSessionInLogout");
-        if (o != null && ((Boolean) o).equals(Boolean.TRUE)) {
-            // Recreate Session object before writing output to the response
-            // Once the response headers are written back to the client the
-            // opportunity
-            // to create a new session in this request may be lost
-            // This is to handle only the TradeScenarioServlet case
-            session = req.getSession(true);
-        }
+        OidcAuthentication.getInstance().logout(req);
         requestDispatch(ctx, req, resp, userID, TradeConfig
                 .getPage(TradeConfig.WELCOME_PAGE));
     }
@@ -635,11 +613,13 @@ public class TradeServletAction {
                     requestDispatch(ctx, req, resp, userID, TradeConfig
                             .getPage(TradeConfig.REGISTER_PAGE));
                 } else {
-                    doLogin(ctx, req, resp, userID, passwd);
                     results = "Registration operation succeeded;  Account "
-                            + accountData.getAccountID() + " has been created.";
+                            + accountData.getAccountID() + " has been created."
+                            + " Log in through your OpenID Connect provider as "
+                            + userID + ".";
                     req.setAttribute("results", results);
-
+                    requestDispatch(ctx, req, resp, userID, TradeConfig
+                            .getPage(TradeConfig.WELCOME_PAGE));
                 }
             } else {
                 // Password validation failed

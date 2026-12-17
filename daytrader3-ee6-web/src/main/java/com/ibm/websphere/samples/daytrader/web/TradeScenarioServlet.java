@@ -28,6 +28,7 @@ import java.io.PrintWriter;
 
 import com.ibm.websphere.samples.daytrader.*;
 import com.ibm.websphere.samples.daytrader.util.*;
+import com.ibm.websphere.samples.daytrader.web.oidc.OidcAuthentication;
 
 /**
  * TradeScenarioServlet emulates a population of web users by generating a specific Trade operation 
@@ -140,20 +141,18 @@ public class TradeScenarioServlet extends HttpServlet {
 
 
 		ServletContext ctx = null;
-		HttpSession session = null;
 		try
 		{
 			ctx = getServletConfig().getServletContext();
-			// These operations require the user to be logged in. Verify the user and if not logged in
-			// change the operation to a login
-			session = req.getSession(true);
-			userID = (String) session.getAttribute("uidBean");
+			// These operations require a user authenticated by the OpenID Connect provider
+			// (validated ID token claims). If there is none, change the operation to a login
+			userID = OidcAuthentication.getInstance().currentUser(req);
 		}
 		catch (Exception e)
 		{
 			Log.error(
 				"trade_client.TradeScenarioServlet.service(...): performing " + scenarioAction +
-				"error getting ServletContext,HttpSession, or UserID from session" +
+				"error getting ServletContext or the OpenID Connect user" +
 				"will make scenarioAction a login and try to recover from there", e);
 			userID = null;
 			action = 'l';
@@ -202,15 +201,13 @@ public class TradeScenarioServlet extends HttpServlet {
 					ctx.getRequestDispatcher(dispPath).include(req, resp);
 					break;
 				case 'l' : //login
-					userID = TradeConfig.getUserID();
-					String password2 = "xxx";
-					dispPath = tasPathPrefix + "login&inScenario=true&uid=" + userID + "&passwd=" + password2;
+					if (userID == null) {
+						// Authentication is delegated to the OpenID Connect provider
+						resp.sendRedirect(req.getContextPath() + "/oidc/login");
+						break;
+					}
+					dispPath = tasPathPrefix + "login";
 					ctx.getRequestDispatcher(dispPath).include(req, resp);
-						
-					// login is successful if the userID is written to the HTTP session
-					if (session.getAttribute("uidBean") == null) {
-						System.out.println("TradeScenario login failed. Reset DB between runs");
-					} 
 					break;
 				case 'o' : //logout
 					dispPath = tasPathPrefix + "logout";
@@ -221,12 +218,8 @@ public class TradeScenarioServlet extends HttpServlet {
 					ctx.getRequestDispatcher(dispPath).include(req, resp);
 					break;
 				case 'r' : //register
-					//Logout the current user to become a new user
-					// see note in TradeServletAction
-					req.setAttribute("TSS-RecreateSessionInLogout", Boolean.TRUE);
-					dispPath = tasPathPrefix + "logout";
-					ctx.getRequestDispatcher(dispPath).include(req, resp);
-
+					// Registers a new DayTrader account; the caller's OpenID Connect
+					// identity is unchanged.
 					userID = TradeConfig.rndNewUserID();
 					String passwd = "yyy";
 					fullName = TradeConfig.rndFullName();
