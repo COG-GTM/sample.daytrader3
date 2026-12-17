@@ -48,3 +48,4 @@ jobs:
           args: >
             -Dsonar.qualitygate.wait=true
             -Dsonar.java.libraries=/home/runner/.m2/repository/**/*.jar
+            -Dsonar.java.jdkHome=${{ env.JAVA_HOME }}
