@@ -63,7 +63,7 @@ if ( results != null )out.print(results);
 		</TR>
 		<TR>
 			<TD align="right">
-			<A href="oidc/login">Log in with OpenID Connect</A>
+			<A href="oidc/login" target="_top">Log in with OpenID Connect</A>
 			</TD>
 		</TR>
 	</TBODY>
