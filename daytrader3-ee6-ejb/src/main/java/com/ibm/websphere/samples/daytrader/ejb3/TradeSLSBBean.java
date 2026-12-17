@@ -164,8 +164,6 @@ public class TradeSLSBBean implements TradeSLSBLocal {
         } catch (Exception e) {
             Log.error("TradeSLSBBean:buy(" + userID + "," + symbol + "," + quantity + ") --> failed", e);
             /* On exception - cancel the order */
-            // TODO figure out how to do this with JPA
-            // if (order != null) order.cancel();
             throw new EJBException(e);
         }
         return order;
@@ -215,8 +213,6 @@ public class TradeSLSBBean implements TradeSLSBLocal {
 
         } catch (Exception e) {
             Log.error("TradeSLSBBean:sell(" + userID + "," + holdingID + ") --> failed", e);
-            // TODO figure out JPA cancel
-            // if (order != null) order.cancel();
             // UPDATE - handle all exceptions like:
             throw new EJBException("TradeSLSBBean:sell(" + userID + "," + holdingID + ")", e);
         }
@@ -453,8 +449,8 @@ public class TradeSLSBBean implements TradeSLSBLocal {
         quote.setVolume(quote.getVolume() + sharesTraded);
         entityManager.merge(quote);
 
-        // TODO find out if requires new here is really intended -- it is backwards,
-        // change can get published w/o it occurring.
+        // publishQuotePriceChange runs in its own transaction (REQUIRES_NEW), so the
+        // change can be published even if this transaction rolls back.
         context.getBusinessObject(TradeSLSBLocal.class).publishQuotePriceChange(quote, oldPrice, changeFactor, sharesTraded);
         //this.publishQuotePriceChange(quote, oldPrice, changeFactor, sharesTraded);
 
@@ -526,7 +522,7 @@ public class TradeSLSBBean implements TradeSLSBLocal {
          * 
          * profileData.setAccount(temp.getAccount());
          * 
-         * //TODO this might not be correct temp =
+         * temp =
          * entityManager.merge(profileData); //System.out.println(temp);
          */
 

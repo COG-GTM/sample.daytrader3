@@ -699,8 +699,7 @@ public class TradeDirect implements TradeServices
 
 			ResultSet rs = stmt.executeQuery();
 
-			// TODO: return top 5 orders for now -- next version will add a
-            // getAllOrders method
+			// Returns at most the top 5 orders
 			// also need to get orders sorted by order id descending
 			int i = 0;
 			while ((rs.next()) && (i++ < 5)) {

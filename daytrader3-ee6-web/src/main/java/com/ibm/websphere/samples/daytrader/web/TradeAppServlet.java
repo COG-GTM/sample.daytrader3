@@ -51,7 +51,7 @@ public class TradeAppServlet extends HttpServlet {
             TradeConfig.setConfigParam(parm, value);
         }
         try {
-            // TODO: Uncomment this once split-tier issue is resolved
+            // TradeDirect.init() is disabled because of the split-tier issue
             //TradeDirect.init();
         } catch (Exception e) {
             Log.error(e,
