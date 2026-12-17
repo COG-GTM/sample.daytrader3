@@ -71,14 +71,8 @@ public class OidcAuthenticationTest {
     }
 
     @Test
-    public void bearerTokenWithValidClaimsYieldsPreferredUsername() throws Exception {
+    public void bearerTokenWithValidClaimsYieldsSubject() throws Exception {
         String token = idToken(claims().claim("preferred_username", "uid:0").build(), signingKey);
-        assertEquals("uid:0", oidc.currentUser(request("Bearer " + token, null)));
-    }
-
-    @Test
-    public void subjectIsUsedWithoutPreferredUsername() throws Exception {
-        String token = idToken(claims().build(), signingKey);
         assertEquals("uid:7", oidc.currentUser(request("Bearer " + token, null)));
     }
 

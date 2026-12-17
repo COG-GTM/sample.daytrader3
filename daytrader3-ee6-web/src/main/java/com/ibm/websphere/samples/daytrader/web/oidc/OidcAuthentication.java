@@ -127,16 +127,12 @@ public class OidcAuthentication {
     }
 
     /**
-     * Returns the DayTrader user ID of the authenticated caller, read from the
-     * validated ID token claims, or null when the request carries no valid token.
+     * Returns the DayTrader user ID of the authenticated caller: the {@code sub}
+     * claim of a validated ID token, or null when the request carries no valid token.
      */
     public String currentUser(HttpServletRequest req) {
         IDTokenClaimsSet claims = currentClaims(req);
-        if (claims == null) {
-            return null;
-        }
-        String preferred = claims.getStringClaim("preferred_username");
-        return preferred != null ? preferred : claims.getSubject().getValue();
+        return claims == null ? null : claims.getSubject().getValue();
     }
 
     IDTokenClaimsSet currentClaims(HttpServletRequest req) {
@@ -232,8 +228,7 @@ public class OidcAuthentication {
             throw new OidcAuthenticationException("OIDC ID token failed validation");
         }
         session.setAttribute(ID_TOKEN_ATTR, idToken);
-        String preferred = claims.getStringClaim("preferred_username");
-        return preferred != null ? preferred : claims.getSubject().getValue();
+        return claims.getSubject().getValue();
     }
 
     /** Drops the caller's ID token so later requests are unauthenticated. */
