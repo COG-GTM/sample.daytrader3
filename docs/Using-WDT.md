@@ -126,6 +126,14 @@ daytrader3-ee6-wlpcfg
         +- workarea                            <- created by running the server locally
 ```
 
+DayTrader signs users in with OpenID Connect. Before starting the server, set these variables in the server launch configuration's environment, after registering a client with your provider (redirect URI `http://localhost:9083/daytrader/oidc/callback`) and export its settings; the `sub` claim of a user must match a DayTrader user ID (for example `uid:0`):
+
+```bash
+$ export OIDC_ISSUER=https://your-provider.example.com/realms/daytrader
+$ export OIDC_CLIENT_ID=daytrader
+$ export OIDC_CLIENT_SECRET=<client secret>
+```
+
 1.  Select the Servers tab
 2.  Right-click on the appropriate server (as created above) and select *Start* (For now, ignore any EJB errors) 
 3.  Confirm web browser opens on "http://localhost:9083/daytrader/"

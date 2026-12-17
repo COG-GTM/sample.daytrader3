@@ -45,6 +45,14 @@ daytrader3-ee6-wlpcfg
 
 Pre-requisite: [Download WAS Liberty](/docs/Downloading-WAS-Liberty.md)
 
+DayTrader signs users in with OpenID Connect. Before starting the server, register a client with your provider (redirect URI `http://localhost:9083/daytrader/oidc/callback`) and export its settings; the `sub` claim of a user must match a DayTrader user ID (for example `uid:0`):
+
+```bash
+$ export OIDC_ISSUER=https://your-provider.example.com/realms/daytrader
+$ export OIDC_CLIENT_ID=daytrader
+$ export OIDC_CLIENT_SECRET=<client secret>
+```
+
 Use the following to start the server and run the application:
 
 ```bash
