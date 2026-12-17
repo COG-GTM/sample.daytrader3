@@ -107,9 +107,9 @@ public class DTStreamer3MDB implements MessageListener {
                 }
             } else
                 Log.error("DTStreamer3MDB:onMessage - unknown message request command-->" + command + "<-- message=" + ((TextMessage)message).getText());
-        } catch (Throwable t) {
+        } catch (Exception e) {
             //JMS onMessage should handle all exceptions
-            Log.error("DTStreamer3MDB: Exception", t);
+            Log.error("DTStreamer3MDB: Exception", e);
             //UPDATE - Not rolling back for now -- so error messages are not redelivered
             //mdc.setRollbackOnly();
         }

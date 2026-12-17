@@ -139,9 +139,9 @@ public class DTBroker3MDB implements MessageListener {
                 }
             } else
                 Log.error("DTBroker3MDB:onMessage - unknown message request command-->" + command + "<-- message=" + ((TextMessage)message).getText());
-        } catch (Throwable t) {
+        } catch (Exception e) {
             //JMS onMessage should handle all exceptions
-            Log.error("DTBroker3MDB: Error rolling back transaction", t);
+            Log.error("DTBroker3MDB: Error rolling back transaction", e);
             mdc.setRollbackOnly();
         }
     }
