@@ -227,7 +227,8 @@ public class OidcAuthentication {
         if (claims == null || expectedNonce == null) {
             throw new OidcAuthenticationException("OIDC ID token failed validation");
         }
-        session.setAttribute(ID_TOKEN_ATTR, idToken);
+        session.invalidate();
+        req.getSession(true).setAttribute(ID_TOKEN_ATTR, idToken);
         return claims.getSubject().getValue();
     }
 
